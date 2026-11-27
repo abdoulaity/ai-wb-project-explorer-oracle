@@ -1,0 +1,45 @@
+# **ARCHITECTURE**
+
+## **1. ORACLE CLOUD INFRASTRUCRURE (OCI) CHOICES**
+
+| Decision | Alternative Considered | Why I Chose This Approach |
+| :--- | :--- | :--- |
+| **OCI Always Free Autonomous AI Database** | Local Docker (`oracle-free`) or Oracle FreeSQL | Cloud-native packages (`DBMS_CLOUD_AI_AGENT`, `DBMS_CLOUD_AI`, and the built-in MCP Server) only exist in OCI Autonomous Database—local containers only support basic vector search. |
+| **In-Database AI (`SQL` & `PL/SQL`)** | External Python orchestration (e.g., LangChain) | Eliminates ETL overhead, keeps embeddings and relational data governed in one place, and aligns with Oracle's native zero-copy AI architecture. |
+| **Python (`oracledb`) for Ingestion Only** | Pure PL/SQL HTTP calls (`UTL_HTTP`) | Python simplifies external REST API pagination, JSON parsing, and `.env` secret handling without needing complex database ACL network rules for third-party APIs. |
+| **Oracle SQLcl + `SPOOL` for Execution** | Running `.sql` files via Python driver | Allows developers to read and execute pure `.sql` scripts directly inside VS Code while natively generating reproducible text artifacts (`artifacts/*.txt`). |
+| **1-Way TLS Connection String** | Mutual TLS (`Wallet.zip` download) | Removes the need to download, unzip, and manage local wallet files or `TNS_ADMIN` paths, reducing database setup for cloners to a single `.env` string. |
+| **Committed `artifacts/` + Static Seed SQL** | Requiring live setup to see any output | Lets recruiters inspect real agent reasoning logs on GitHub in seconds, while static seed data (`00_seed_sample_data.sql`) lets cloners test the pipeline even without external API keys. |
+
+### **1-1. Platform and in-database AI approach (OCI Autonomous AI Database; SQL and PL/SQL instead of external orchestration)**
+
+### **1-2. Connection and execution workflow (1-way TLS string, SQLcl with SPOOL)**
+### **1-3.Reproducibility (committed artifacts/, static seed SQL)**
+
+## **2. DATA FOUNDATION**
+Data source (World Bank Documents API and the fields used)
+Lifecycle model (the eight stages, docab, stage_no, isr_seq)
+Relational data model (tables, keys, the deliberate stage_no denormalization)
+
+## **3. DATA INGESTION**
+Scope (one sentence on which documents are pulled and the filter parameters)
+Python layer (dataclasses mirroring the schema, then bulk load with MERGE and text_hash)
+Text preparation (fetching from txturl and cleaning per document type)
+
+## **4. EMBEDDING AND INDEXING**
+Chunking (section-based, with metadata carried on each chunk)
+Embeddings and vector storage (model, dimension, VECTOR column, distance metric)
+Vector indexing (HNSW vs IVF, and the choice made)
+
+## **5. RAG APPLICATION**
+Retrieval design (filtered vector search by project, hybrid search if used)
+RAG flow (retrieval, prompt, generation, citations)
+Agentic layer (tools and routing of questions to document types)
+
+## **6. EVALUATION**
+What is measured (retrieval quality and answer quality)
+Method (a small ground-truth question set, kept thin for now)
+Current results and next steps
+
+
+
