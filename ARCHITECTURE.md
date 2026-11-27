@@ -4,22 +4,27 @@
 
 ```mermaid
 flowchart LR
-    API[External REST API] -->|ingest.py| ADB[(Oracle Autonomous AI Database 26ai)]
-    subgraph Oracle AI Database 26ai
-        ADB --> VEC[AI Vector Search<br/>VECTOR Column + HNSW Index]
-        VEC --> RAG[In-Database RAG Context]
-        RAG --> AGENT[Select AI Agent<br/>DBMS_CLOUD_AI_AGENT]
+    API[REST API - <br/>World Bank Documents & Reports] -->|ingest.py| ADB[(Oracle Autonomous AI Database 26ai)]
+    subgraph OCI - ORACLE CLOUD INFRASTRUCTURE
+        ADB --> VEC[AI Vector Search -<br/>VECTOR Column + HNSW Index]
+        VEC --> RAG[In-Database RAG Context -<br/>Chunks + Vectors]
+        RAG --> AGENT[Select AI Agent -<br/>DBMS_CLOUD_AI_AGENT]
         TOOLS[Custom PL/SQL & SQL Tools] <--> AGENT
     end
-    AGENT -->|SQLcl SPOOL| ART[artifacts/*.txt]
+    AGENT -->|SQLcl SPOOL| ART[Artifacts/*.txt]
 ```
 
 ## **2. ORACLE CLOUD INFRASTRUCRURE (OCI) CHOICES**
 
 | Decision | Alternative Considered | Why I Chose This Approach |
 | :--- | :--- | :--- |
-| **OCI Always Free Autonomous AI Database** | Local Docker (`oracle-free`) or Oracle FreeSQL | Cloud-native packages (`DBMS_CLOUD_AI_AGENT`, `DBMS_CLOUD_AI`, and the built-in MCP Server) only exist in OCI Autonomous Database—local containers only support basic vector search. |
-| **In-Database AI (`SQL` & `PL/SQL`)** | External Python orchestration (e.g., LangChain) | Eliminates ETL overhead, keeps embeddings and relational data governed in one place, and aligns with Oracle's native zero-copy AI architecture. |
+| **REST API - World Bank Documents & Reports** | | |
+| **OCI - Always Free** | | |
+| **Oracle Autonomous AI Database 26ai** | Local Docker (`oracle-free`) or Oracle FreeSQL | Cloud-native packages (`DBMS_CLOUD_AI_AGENT`, `DBMS_CLOUD_AI`, and the built-in MCP Server) only exist in OCI Autonomous Database—local containers only support basic vector search. |
+| **AI Vector Search - VECTOR Column + HNSW Index** | | |
+| **In-Database RAG Context - Chunks + Vector** | External Python orchestration (e.g., LangChain) | Eliminates ETL overhead, keeps embeddings and relational data governed in one place, and aligns with Oracle's native zero-copy AI architecture. |
+| **Select AI Agent - DBMS_CLOUD_AI_AGENT** | | |
+| **Custom `PL/SQL` and `/SQL` Tools** | | |
 | **Python (`oracledb`) for Ingestion Only** | Pure PL/SQL HTTP calls (`UTL_HTTP`) | Python simplifies external REST API pagination, JSON parsing, and `.env` secret handling without needing complex database ACL network rules for third-party APIs. |
 | **Oracle SQLcl + `SPOOL` for Execution** | Running `.sql` files via Python driver | Allows developers to read and execute pure `.sql` scripts directly inside VS Code while natively generating reproducible text artifacts (`artifacts/*.txt`). |
 | **1-Way TLS Connection String** | Mutual TLS (`Wallet.zip` download) | Removes the need to download, unzip, and manage local wallet files or `TNS_ADMIN` paths, reducing database setup for cloners to a single `.env` string. |
