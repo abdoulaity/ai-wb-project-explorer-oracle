@@ -1,6 +1,20 @@
 # **ARCHITECTURE**
 
-## **1. ORACLE CLOUD INFRASTRUCRURE (OCI) CHOICES**
+## **1. HIGH LEVEL SYSTEM ARCHITECTURE**
+
+```mermaid
+flowchart LR
+    API[External REST API] -->|ingest.py| ADB[(Oracle Autonomous AI Database 26ai)]
+    subgraph Oracle AI Database 26ai
+        ADB --> VEC[AI Vector Search<br/>VECTOR Column + HNSW Index]
+        VEC --> RAG[In-Database RAG Context]
+        RAG --> AGENT[Select AI Agent<br/>DBMS_CLOUD_AI_AGENT]
+        TOOLS[Custom PL/SQL & SQL Tools] <--> AGENT
+    end
+    AGENT -->|SQLcl SPOOL| ART[artifacts/*.txt]
+```
+
+## **2. ORACLE CLOUD INFRASTRUCRURE (OCI) CHOICES**
 
 | Decision | Alternative Considered | Why I Chose This Approach |
 | :--- | :--- | :--- |
@@ -16,30 +30,41 @@
 ### **1-2. Connection and execution workflow (1-way TLS string, SQLcl with SPOOL)**
 ### **1-3.Reproducibility (committed artifacts/, static seed SQL)**
 
-## **2. DATA FOUNDATION**
+## **3. DATA FOUNDATION**
 Data source (World Bank Documents API and the fields used)
 Lifecycle model (the eight stages, docab, stage_no, isr_seq)
 Relational data model (tables, keys, the deliberate stage_no denormalization)
 
-## **3. DATA INGESTION**
+## **4. DATA INGESTION**
 Scope (one sentence on which documents are pulled and the filter parameters)
 Python layer (dataclasses mirroring the schema, then bulk load with MERGE and text_hash)
 Text preparation (fetching from txturl and cleaning per document type)
 
-## **4. EMBEDDING AND INDEXING**
+## **5. EMBEDDING AND INDEXING**
 Chunking (section-based, with metadata carried on each chunk)
 Embeddings and vector storage (model, dimension, VECTOR column, distance metric)
 Vector indexing (HNSW vs IVF, and the choice made)
 
-## **5. RAG APPLICATION**
+## **6. RAG APPLICATION**
 Retrieval design (filtered vector search by project, hybrid search if used)
 RAG flow (retrieval, prompt, generation, citations)
 Agentic layer (tools and routing of questions to document types)
 
-## **6. EVALUATION**
+## **7. EVALUATION**
 What is measured (retrieval quality and answer quality)
 Method (a small ground-truth question set, kept thin for now)
 Current results and next steps
 
 
 
+```mermaid
+flowchart LR
+    API[External REST API] -->|ingest.py| ADB[(Oracle Autonomous AI Database 26ai)]
+    subgraph Oracle AI Database 26ai
+        ADB --> VEC[AI Vector Search<br/>VECTOR Column + HNSW Index]
+        VEC --> RAG[In-Database RAG Context]
+        RAG --> AGENT[Select AI Agent<br/>DBMS_CLOUD_AI_AGENT]
+        TOOLS[Custom PL/SQL & SQL Tools] <--> AGENT
+    end
+    AGENT -->|SQLcl SPOOL| ART[artifacts/*.txt]
+```
