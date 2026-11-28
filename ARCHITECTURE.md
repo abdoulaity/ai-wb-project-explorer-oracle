@@ -4,18 +4,18 @@
 
 ```mermaid
 flowchart LR
-    subgraph OCI["OCI - ORACLE CLOUD INFRASTRUCTURE"]
+    subgraph OCI["<b>OCI - ORACLE CLOUD INFRASTRUCTURE</b>"]
         ADB[(Oracle Autonomous AI Database 26ai)] --> VEC[AI Vector Search -<br/>VECTOR Column + HNSW Index]
         VEC --> RAG[In-Database RAG -<br/>Chunks + Vectors]
         RAG --> AGENT[Select AI Agent -<br/>DBMS_CLOUD_AI_AGENT]
         TOOLS[Custom PL/SQL & SQL Tools] <--> AGENT
     end
 
-    API[REST API - <br/>World Bank Docs & Reports] -->|ingest.py| ADB
-    AGENT -->|SQLcl SPOOL| ART[Artifacts/*.txt]
+    API[REST API - <br/>World Bank Docs & Reports] -->|<b>data_ingestion.py</b>| ADB
+    AGENT -->|<b> SQLcl SPOOL</b>| ART[Artifacts/*.txt]
 
     classDef oracleRed fill:#C74634,stroke:#312D2A,stroke-width:2px,color:#fff
-    classDef oracleGold fill:#F1B434,stroke:#312D2A,stroke-width:2px,color:#312D2A
+    classDef oracleGold fill:#F1B434,stroke:#312D2A,stroke-width:2px,color:#312D2A, font-weight:bold
     classDef oracleTeal fill:#2C5967,stroke:#312D2A,stroke-width:2px,color:#fff
 
     class VEC,RAG,AGENT,TOOLS oracleRed
