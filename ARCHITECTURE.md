@@ -12,7 +12,8 @@ flowchart LR
     end
 
     API[REST API - <br/>World Bank Docs & Reports] -->|<b>data_ingestion.py</b>| ADB
-    AGENT -->|<b> SQLcl SPOOL</b>| ART[Artifacts/*.txt]
+    AGENT --> |<b>one-way TLS connection<b/>| COM[SQLcl] 
+    COM --> |<b>SPOOL file export<b/>| ART[Artifacts/*.txt]
 
     classDef oracleRed fill:#C74634,stroke:#312D2A,stroke-width:2px,color:#fff
     classDef oracleGold fill:#F1B434,stroke:#312D2A,stroke-width:2px,color:#312D2A, font-weight:bold
@@ -20,23 +21,10 @@ flowchart LR
 
     class VEC,RAG,AGENT,TOOLS oracleRed
     class ADB oracleGold
-    class API,ART oracleTeal
+    class API,COM,ART oracleTeal
 
     style OCI fill:#F5F4F2,stroke:#312D2A,stroke-width:3px,color:#312D2A
     linkStyle default stroke:#312D2A,stroke-width:2px
-```
-
-
-```mermaid
-flowchart LR
-    API[REST API - <br/>World Bank Docs & Reports] -->|ingest.py| ADB[(Oracle Autonomous AI Database 26ai)]
-    subgraph OCI - ORACLE CLOUD INFRASTRUCTURE
-        ADB --> VEC[AI Vector Search -<br/>VECTOR Column + HNSW Index]
-        VEC --> RAG[In-Database RAG -<br/>Chunks + Vectors]
-        RAG --> AGENT[Select AI Agent -<br/>DBMS_CLOUD_AI_AGENT]
-        TOOLS[Custom PL/SQL & SQL Tools] <--> AGENT
-    end
-    AGENT -->|SQLcl SPOOL| ART[Artifacts/*.txt]
 ```
 
 ## **2. ORACLE CLOUD INFRASTRUCRURE (OCI) CHOICES**
@@ -54,11 +42,6 @@ flowchart LR
 | **Oracle SQLcl + `SPOOL` for Execution** | Running `.sql` files via Python driver | Allows developers to read and execute pure `.sql` scripts directly inside VS Code while natively generating reproducible text artifacts (`artifacts/*.txt`). |
 | **1-Way TLS Connection String** | Mutual TLS (`Wallet.zip` download) | Removes the need to download, unzip, and manage local wallet files or `TNS_ADMIN` paths, reducing database setup for cloners to a single `.env` string. |
 | **Committed `artifacts/` + Static Seed SQL** | Requiring live setup to see any output | Lets recruiters inspect real agent reasoning logs on GitHub in seconds, while static seed data (`00_seed_sample_data.sql`) lets cloners test the pipeline even without external API keys. |
-
-### **1-1. Platform and in-database AI approach (OCI Autonomous AI Database; SQL and PL/SQL instead of external orchestration)**
-
-### **1-2. Connection and execution workflow (1-way TLS string, SQLcl with SPOOL)**
-### **1-3.Reproducibility (committed artifacts/, static seed SQL)**
 
 ## **3. DATA FOUNDATION**
 Data source (World Bank Documents API and the fields used)
