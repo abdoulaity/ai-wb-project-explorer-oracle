@@ -1,29 +1,35 @@
 # **ARCHITECTURE**
 
 ## **1. HIGH LEVEL SYSTEM ARCHITECTURE**
-
 ```mermaid
 flowchart LR
     subgraph OCI["<b>OCI - ORACLE CLOUD INFRASTRUCTURE</b>"]
         ADB[(Oracle Autonomous AI Database 26ai)] --> VEC[AI Vector Search -<br/>VECTOR Column + HNSW Index]
         VEC --> RAG[In-Database RAG -<br/>Chunks + Vectors]
         RAG --> AGENT[Select AI Agent -<br/>DBMS_CLOUD_AI_AGENT]
-        TOOLS[Custom PL/SQL & SQL Tools] <--> AGENT
+        TOOLS[Custom PL/SQL & SQL Tools]
     end
 
-    API[REST API - <br/>World Bank Docs & Reports] -->|<b>data_ingestion.py</b>| ADB
-    AGENT --> |<b>one-way TLS connection<b/>| COM[SQLcl] 
-    COM --> |<b>SPOOL file export<b/>| ART[Artifacts/*.txt]
+    subgraph LOC["<b>LOCALLY</b>"]
+        direction TB
+        COM[SQLcl] --> |<b>SPOOL file export</b>| ART[Artifacts/*.txt]
+    end
+
+    API[REST API - <br/>World Bank Docs & Reports] -->|<b>data ingestion with Python</b>| ADB
+
+    AGENT --> |<b>one-way TLS connection</b>| LOC
+    TOOLS <--> LOC
 
     classDef oracleRed fill:#C74634,stroke:#312D2A,stroke-width:2px,color:#fff
-    classDef oracleGold fill:#F1B434,stroke:#312D2A,stroke-width:2px,color:#312D2A, font-weight:bold
+    classDef oracleGold fill:#F1B434,stroke:#312D2A,stroke-width:2px,color:#312D2A,font-weight:bold
     classDef oracleTeal fill:#2C5967,stroke:#312D2A,stroke-width:2px,color:#fff
+    classDef box fill:#F5F4F2,stroke:#312D2A,stroke-width:3px,color:#312D2A
 
     class VEC,RAG,AGENT,TOOLS oracleRed
     class ADB oracleGold
     class API,COM,ART oracleTeal
+    class OCI,LOC box
 
-    style OCI fill:#F5F4F2,stroke:#312D2A,stroke-width:3px,color:#312D2A
     linkStyle default stroke:#312D2A,stroke-width:2px
 ```
 
@@ -38,10 +44,11 @@ flowchart LR
 | **In-Database RAG - Chunks + Vector** | External Python orchestration (e.g., LangChain) | Eliminates ETL overhead, keeps embeddings and relational data governed in one place, and aligns with Oracle's native zero-copy AI architecture. |
 | **Select AI Agent - DBMS_CLOUD_AI_AGENT** | | |
 | **Custom `PL/SQL` and `/SQL` Tools** | | |
-| **Python (`oracledb`) for Ingestion Only** | Pure PL/SQL HTTP calls (`UTL_HTTP`) | Python simplifies external REST API pagination, JSON parsing, and `.env` secret handling without needing complex database ACL network rules for third-party APIs. |
-| **Oracle SQLcl + `SPOOL` for Execution** | Running `.sql` files via Python driver | Allows developers to read and execute pure `.sql` scripts directly inside VS Code while natively generating reproducible text artifacts (`artifacts/*.txt`). |
+| **Locally** | | |
+| **Oracle SQLcl** | | |
+| **SPOOL** | Running `.sql` files via Python driver | Allows developers to read and execute pure `.sql` scripts directly inside VS Code while natively generating reproducible text artifacts (`artifacts/*.txt`). |
 | **1-Way TLS Connection String** | Mutual TLS (`Wallet.zip` download) | Removes the need to download, unzip, and manage local wallet files or `TNS_ADMIN` paths, reducing database setup for cloners to a single `.env` string. |
-| **Committed `artifacts/` + Static Seed SQL** | Requiring live setup to see any output | Lets recruiters inspect real agent reasoning logs on GitHub in seconds, while static seed data (`00_seed_sample_data.sql`) lets cloners test the pipeline even without external API keys. |
+| **Artifacts** | Requiring live setup to see any output | Lets recruiters inspect real agent reasoning logs on GitHub in seconds, while static seed data lets cloners test the pipeline even without external API keys. |
 
 ## **3. DATA FOUNDATION**
 Data source (World Bank Documents API and the fields used)
