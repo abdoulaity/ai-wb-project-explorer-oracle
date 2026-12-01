@@ -7,7 +7,7 @@ flowchart LR
 
     API[REST API - <br/>World Bank Docs & Reports]
 
-    subgraph ING["<b>LOCALLY - Ingest.</b>"]
+    subgraph AING["<b>LOCALLY - Ingest.</b>"]
         direction LR
         PY[Python Script]
     end
@@ -31,7 +31,7 @@ flowchart LR
         AGENT -.-> TOOLS
     end
 
-    API -->|<b>Data AIngestion</b>| PY
+    API -->|<b>Data Ingestion</b>| PY
     SQLD --> |<b>One-Way TLS Connection</b>| ADB
     PY --> |<b>One-Way TLS Connection</b>| ADB
     
@@ -44,7 +44,7 @@ flowchart LR
     class VEC,RAG,AGENT,TOOLS oracleRed
     class ADB oracleGold
     class API,PY,SQLD,COM,ART oracleTeal
-    class OCI,ING,DEV box
+    class OCI,AING,DEV box
 
     linkStyle default stroke:#312D2A,stroke-width:2px
 ```
