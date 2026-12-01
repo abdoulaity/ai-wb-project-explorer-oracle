@@ -4,6 +4,14 @@
 
 ```mermaid
 flowchart LR
+
+    API[REST API - <br/>World Bank Docs & Reports]
+
+    subgraph ING["<b>LOCALLY - Ingest.</b>"]
+        direction LR
+        PY[Python Script]
+    end
+
     subgraph DEV["<b>LOCALLY - Dev.</b>"]
         direction LR
         SQLD[Oracle SQL Developer]
@@ -11,15 +19,6 @@ flowchart LR
         ART[Artifacts/*.txt]
         SQLD --> |<b>uses</b>| COM
         COM ---> |<b>SPOOL File Export</b>| ART
-    end
-
-    SQLD ~~~ PY
-
-    API[REST API - <br/>World Bank Docs & Reports]
-
-    subgraph ING["<b>LOCALLY - Ingest.</b>"]
-        direction LR
-        PY[Python Script]
     end
 
     subgraph OCI["<b>OCI - ORACLE CLOUD INFRASTRUCTURE</b>"]
