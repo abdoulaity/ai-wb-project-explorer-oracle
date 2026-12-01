@@ -13,7 +13,7 @@ flowchart LR
         COM ---> |<b>SPOOL File Export</b>| ART
     end
 
-    DEV ~~~ ING
+    SQLD ~~~ PY
 
     API[REST API - <br/>World Bank Docs & Reports]
 
