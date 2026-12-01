@@ -1,24 +1,27 @@
 # **ARCHITECTURE**
 
 ## **1. HIGH LEVEL SYSTEM ARCHITECTURE**
+
 ```mermaid
 flowchart LR
     API[REST API - <br/>World Bank Docs & Reports]
 
     subgraph ING["<b>LOCALLY - Ingest.</b>"]
+        direction LR
         PY[Python Script]
     end
 
     subgraph DEV["<b>LOCALLY - Dev.</b>"]
-        direction TB
+        direction LR
         SQLD[Oracle SQL Developer]
         COM[Oracle SQLcl]
         ART[Artifacts/*.txt]
         SQLD --> |<b>uses</b>| COM
-        COM --> |<b>SPOOL File Export</b>| ART
+        COM ---> |<b>SPOOL File Export</b>| ART
     end
 
     subgraph OCI["<b>OCI - ORACLE CLOUD INFRASTRUCTURE</b>"]
+        direction LR
         ADB[(Oracle Autonomous AI Database 26ai)] --> VEC[AI Vector Search -<br/>VECTOR Column + HNSW Index]
         VEC --> RAG[In-Database RAG -<br/>Chunks + Vectors]
         RAG --> AGENT[Select AI Agent -<br/>DBMS_CLOUD_AI_AGENT]
@@ -40,83 +43,6 @@ flowchart LR
     class ADB oracleGold
     class API,PY,SQLD,COM,ART oracleTeal
     class OCI,ING,DEV box
-
-    linkStyle default stroke:#312D2A,stroke-width:2px
-```
-
-
-
-```mermaid
-flowchart LR
-    API[REST API - <br/>World Bank Docs & Reports]
-
-    subgraph ING["<b>LOCALLY - Ingest.</b>"]
-        PY[Python Script]
-    end
-
-    subgraph DEV["<b>LOCALLY - Dev.</b>"]
-        SQLD[Oracle SQL Developer]
-        COM[Oracle SQLcl]
-        ART[Artifacts/*.txt]
-        COM --> |<b>SPOOL File Export</b>| ART
-    end
-
-    subgraph OCI["<b>OCI - ORACLE CLOUD INFRASTRUCTURE</b>"]
-        direction LR
-        ADB[(Oracle Autonomous AI Database 26ai)] --> VEC[AI Vector Search -<br/>VECTOR Column + HNSW Index]
-        VEC --> RAG[In-Database RAG -<br/>Chunks + Vectors]
-        RAG --> AGENT[Select AI Agent -<br/>DBMS_CLOUD_AI_AGENT]
-        TOOLS[Custom PL/SQL & SQL Tools]
-        ADB --> TOOLS
-        AGENT -.-> TOOLS
-    end
-
-    API -->|<b>Data Ingestion</b>| PY
-    ING --> |<b>One-Way TLS Connection</b>| OCI
-    DEV --> |<b>One-Way TLS Connection to ADB</b>| OCI
-
-    classDef oracleRed fill:#C74634,stroke:#312D2A,stroke-width:2px,color:#fff
-    classDef oracleGold fill:#F1B434,stroke:#312D2A,stroke-width:2px,color:#312D2A,font-weight:bold
-    classDef oracleTeal fill:#2C5967,stroke:#312D2A,stroke-width:2px,color:#fff
-    classDef box fill:#F5F4F2,stroke:#312D2A,stroke-width:3px,color:#312D2A
-
-    class VEC,RAG,AGENT,TOOLS oracleRed
-    class ADB oracleGold
-    class API,PY,SQLD,COM,ART oracleTeal
-    class OCI,ING,DEV box
-
-    linkStyle default stroke:#312D2A,stroke-width:2px
-```
-
-
-
-```mermaid
-flowchart LR
-    subgraph OCI["<b>OCI - ORACLE CLOUD INFRASTRUCTURE</b>"]
-        ADB[(Oracle Autonomous AI Database 26ai)] --> VEC[AI Vector Search -<br/>VECTOR Column + HNSW Index]
-        VEC --> RAG[In-Database RAG -<br/>Chunks + Vectors]
-        RAG --> AGENT[Select AI Agent -<br/>DBMS_CLOUD_AI_AGENT]
-        TOOLS[Custom PL/SQL & SQL Tools]
-    end
-
-    subgraph LOC["<b>LOCALLY</b>"]
-        direction TB
-        COM[Oracle SQLcl] --> |<b>SPOOL File Export</b>| ART[Artifacts/*.txt]
-    end
-
-    API[REST API - <br/>World Bank Docs & Reports] -->|<b>Data Ingestion with Python</b>| ADB
-    AGENT --> |<b>One-Way TLS Connection</b>| LOC
-    TOOLS <--> LOC
-
-    classDef oracleRed fill:#C74634,stroke:#312D2A,stroke-width:2px,color:#fff
-    classDef oracleGold fill:#F1B434,stroke:#312D2A,stroke-width:2px,color:#312D2A,font-weight:bold
-    classDef oracleTeal fill:#2C5967,stroke:#312D2A,stroke-width:2px,color:#fff
-    classDef box fill:#F5F4F2,stroke:#312D2A,stroke-width:3px,color:#312D2A
-
-    class VEC,RAG,AGENT,TOOLS oracleRed
-    class ADB oracleGold
-    class API,COM,ART oracleTeal
-    class OCI,LOC box
 
     linkStyle default stroke:#312D2A,stroke-width:2px
 ```
