@@ -7,17 +7,14 @@ flowchart LR
 
     API[REST API - <br/>World Bank Docs & Reports]
 
-    subgraph ING["<b>LOCALLY - Ingest.</b>"]
+    subgraph LOC["<b>LOCALLY - Dev.</b>"]
         direction LR
         PY[Python Script]
-    end
-
-    subgraph DEV["<b>LOCALLY - Dev.</b>"]
-        direction LR
         SQLD[Oracle SQL Developer]
         COM[Oracle SQLcl]
         ART[Artifacts/*.txt]
-        SQLD --> |<b>uses</b>| COM
+        PY --> |<b>Pushes</b>| SQLD
+        SQLD --> |<b>Runs</b>| COM
         COM ---> |<b>SPOOL File Export</b>| ART
     end
 
@@ -32,10 +29,9 @@ flowchart LR
     end
 
     API -->|<b>Data Ingestion</b>| PY
-    ING --> |<b>One-Way TLS Connection to DB</b>| ADB
-    DEV --> |<b>One-Way TLS Connection to DB</b>| ADB
+    PY -->|<b>JSON Format</b>| OCI
+    LOC --> |<b>One-Way TLS Connection to DB</b>| ADB
     
-
     classDef oracleRed fill:#C74634,stroke:#312D2A,stroke-width:2px,color:#fff
     classDef oracleGold fill:#F1B434,stroke:#312D2A,stroke-width:2px,color:#312D2A,font-weight:bold
     classDef oracleTeal fill:#2C5967,stroke:#312D2A,stroke-width:2px,color:#fff
@@ -44,7 +40,39 @@ flowchart LR
     class VEC,RAG,AGENT,TOOLS oracleRed
     class ADB oracleGold
     class API,PY,SQLD,COM,ART oracleTeal
-    class OCI,ING,DEV box
+    class OCI,LOC box
+
+    linkStyle default stroke:#312D2A,stroke-width:2px
+```
+
+```mermaid
+flowchart LR
+
+    PY[Python Script] --> |<b>Data Ingestion</b>| API[REST API - <br/>World Bank Docs & Reports]
+    API -->|<b>JSON Format</b>| SQLD[Oracle SQL Developer] 
+    SQLD --> |<b>One-Way TLS Connection to DB</b>| ADB
+    SQLD --> |<b>Runs</b>| COM[Oracle SQLcl]
+    COM --> |<b>SPOOL File Export</b>| ART[Artifacts/*.txt]
+    
+    subgraph OCI["<b>OCI - ORACLE CLOUD INFRASTRUCTURE</b>"]
+        direction LR
+        ADB[(Oracle Autonomous AI Database 26ai)] --> VEC[AI Vector Search -<br/>VECTOR Column + HNSW Index]
+        VEC --> RAG[In-Database RAG -<br/>Chunks + Vectors]
+        RAG --> AGENT[Select AI Agent -<br/>DBMS_CLOUD_AI_AGENT]
+        TOOLS[Custom PL/SQL & SQL Tools]
+        ADB --> TOOLS
+        AGENT -.-> TOOLS
+    end
+    
+    classDef oracleRed fill:#C74634,stroke:#312D2A,stroke-width:2px,color:#fff
+    classDef oracleGold fill:#F1B434,stroke:#312D2A,stroke-width:2px,color:#312D2A,font-weight:bold
+    classDef oracleTeal fill:#2C5967,stroke:#312D2A,stroke-width:2px,color:#fff
+    classDef box fill:#F5F4F2,stroke:#312D2A,stroke-width:3px,color:#312D2A
+
+    class VEC,RAG,AGENT,TOOLS oracleRed
+    class ADB oracleGold
+    class API,PY,SQLD,COM,ART oracleTeal
+    class OCI,LOC box
 
     linkStyle default stroke:#312D2A,stroke-width:2px
 ```
