@@ -31,7 +31,7 @@ flowchart LR
         AGENT -.-> TOOLS
     end
 
-    API -->|<b>Data Ingestion</b>| PY
+    API -->|<b>Data AIngestion</b>| PY
     SQLD --> |<b>One-Way TLS Connection</b>| ADB
     PY --> |<b>One-Way TLS Connection</b>| ADB
     
