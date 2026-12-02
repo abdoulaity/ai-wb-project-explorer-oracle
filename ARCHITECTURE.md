@@ -24,13 +24,11 @@ flowchart LR
     classDef oracleRed fill:#C74634,stroke:#312D2A,stroke-width:2px,color:#fff
     classDef oracleTeal fill:#2C5967,stroke:#312D2A,stroke-width:2px,color:#fff
     classDef oracleGold fill:#F1B434,stroke:#312D2A,stroke-width:2px,color:#312D2A,font-weight:bold
-    classDef oracleRose fill:#9D88A8,stroke:#312D2A,stroke-width:2px,color:#312D2A,font-weight:bold
     classDef box fill:#F5F4F2,stroke:#312D2A,stroke-width:3px,color:#312D2A
 
     class VEC,RAG,AGENT,TOOLS oracleRed
     class PY,SQLD,COM,ART oracleTeal
-    class ADB oracleGold
-    class API oracleRose
+    class API,ADB oracleGold
     class OCI box
 
     linkStyle default stroke:#312D2A,stroke-width:2px
